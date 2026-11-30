@@ -1,0 +1,5 @@
+dispatch
+*.exe
+tests1/
+tests2/
+__pycache__/

@@ -1,0 +1,15 @@
+name: Compile and exercise the dispatch simulator
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make
+      - run: |
+          ./dispatch < examples/basic.txt > /tmp/dispatch.txt
+          grep -F 'Removido o drone 1' /tmp/dispatch.txt
+          grep -F 'O novo tempo' /tmp/dispatch.txt
+          grep -F 'Obrigado. Volte sempre!' /tmp/dispatch.txt
