@@ -3,7 +3,10 @@
 */
 
 #include <stdbool.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "../iterador/iterador.h"
 #include "../iterador/iteradorOrdenado.h"
@@ -20,12 +23,13 @@ struct _dicionario{
 };
 
 dicionario criaDicionario(int cap, comparaFun comparaChaves, destroiFun destroiChave, destroiFun destroiElem) {
+	if (cap < 1) cap = 1;
 	dicionario d = malloc(sizeof(struct _dicionario));
 	if (d == NULL) return NULL;
 	d->chaves = malloc(sizeof(void *) * cap);
 	if (d->chaves == NULL) { free(d); return NULL; }	
 	d->elems = malloc(sizeof(void *) * cap);
-	if (d->elems == NULL) { free(d); free(d->chaves); return NULL; }
+	if (d->elems == NULL) { free(d->chaves); free(d); return NULL; }
 	d->numElems = 0;
 	d->capacidade = cap;
 	d->comparaChaves = comparaChaves;
@@ -78,26 +82,35 @@ void * elementoDicionario(dicionario d, void * ch){
 	return NULL;
 }
 
-void incDicionario (dicionario d){
-	void ** chaves2 = malloc(sizeof(void *) * d->capacidade*2); // duplica
-	void ** elems2 = malloc(sizeof(void *) * d->capacidade*2); // duplica
-	for (int i = 0; i < d->numElems; i++) {
-		chaves2[i] = d->chaves[i];
-		elems2[i] = d->elems[i];
+static bool incDicionario(dicionario d){
+	if (d->capacidade > INT_MAX / 2 ||
+	    (size_t)d->capacidade > SIZE_MAX / (2 * sizeof(void *)))
+		return false;
+	int novaCapacidade = d->capacidade * 2;
+	void **chaves2 = malloc(sizeof(void *) * novaCapacidade);
+	void **elems2 = malloc(sizeof(void *) * novaCapacidade);
+	if (!chaves2 || !elems2) {
+		free(chaves2);
+		free(elems2);
+		return false;
 	}
+	size_t bytes = sizeof(void *) * d->numElems;
+	memcpy(chaves2, d->chaves, bytes);
+	memcpy(elems2, d->elems, bytes);
 	free(d->chaves);
 	free(d->elems);
 	d->chaves = chaves2;
 	d->elems = elems2;
-	d->capacidade = d->capacidade * 2;
+	d->capacidade = novaCapacidade;
+	return true;
 }
 
 bool adicionaElemDicionario(dicionario d, void * ch, void * elem){
 	int pos = posElemDicionario(d,ch);
 	if (pos != -1)
 		return false;
-	if (d->numElems == d->capacidade)
-		incDicionario(d);
+	if (d->numElems == d->capacidade && !incDicionario(d))
+		return false;
 	d->chaves[d->numElems] = ch;
 	d->elems[d->numElems++] = elem;
 	return true;
