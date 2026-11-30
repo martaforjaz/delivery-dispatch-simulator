@@ -13,6 +13,8 @@ The bundled fixture adds a vehicle, removes it, registers another, advances the 
 
 ## Verification
 
+I made dictionary growth preserve the existing entries when allocation fails, fixed cleanup after a partial allocation, and used bulk copies when resizing. The [Linux workflow](https://github.com/martaforjaz/delivery-dispatch-simulator/actions/runs/46333955769) passed all three CLI checks after the changes.
+
 ![Example commands and CI verification](figures/example-and-metrics.svg)
 
 The Linux workflow compiled the project and passed all three program-output checks in the example fixture. [Verification counts](figures/verification.json) and [vector PDF](figures/example-and-metrics.pdf). Figure follows [figures4papers](https://github.com/ChenLiu-1996/figures4papers) conventions.
