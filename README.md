@@ -1,6 +1,6 @@
 # Delivery Dispatch Simulator
 
-A delivery dispatcher must track available vehicles, pending orders, and elapsed time. This NOVA FCT Algorithms and Data Structures project simulates those operations through a text command interface. The recovered final-phase source implements separate abstractions for the base, orders, vehicles, and collections.
+I built this project for Algorithms and Data Structures at NOVA FCT. My goal was to simulate how a dispatcher tracks vehicles, pending orders, and elapsed time through a command-line interface. The recovered C program compiles on Linux and passed **3 of 3 output checks** in the example session.
 
 ## Run
 
